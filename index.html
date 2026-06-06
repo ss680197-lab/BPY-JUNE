@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本正統一番賞：端午 × 世足限時對決</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+        }
+        body {
+            background-color: #0F1215;
+            color: #E2E8F0;
+            padding: 20px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: #171D25;
+            border-radius: 16px;
+            padding: 24px 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            border: 1px solid #2B3542;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .badge {
+            background: linear-gradient(135deg, #E53E3E, #9B2C2C);
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .title {
+            font-size: 22px;
+            color: #FFF;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+        .subtitle {
+            font-size: 13px;
+            color: #A0AEC0;
+            line-height: 1.4;
+        }
+        
+        /* 一番賞殘量看板 */
+        .dashboard {
+            background: #222C3A;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 20px;
+            border: 1px solid #314054;
+        }
+        .dashboard-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #ECC94B;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total-badge {
+            background: #3182CE;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+        .reward-pool {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .reward-item {
+            background: #171D25;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #232D3A;
+        }
+        .reward-name {
+            color: #CBD5E0;
+        }
+        .reward-count {
+            background: #4A5568;
+            color: #FEFCBF;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 11px;
+        }
+        .reward-count.critical {
+            background: #E53E3E;
+            color: #FFF;
+        }
+
+        /* 盲盒翻牌九宮格區 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .card-container {
+            perspective: 1000px;
+            aspect-ratio: 3/4;
+            cursor: pointer;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+        .card-container.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 6px;
+        }
+        .card-front {
+            background: linear-gradient(135deg, #2D3748, #1A202C);
+            border: 2px solid #4A5568;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .card-container:hover .card-front {
+            border-color: #ECC94B;
+        }
+        .zongzi-icon {
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+        .card-text {
+            font-size: 11px;
+            color: #A0AEC0;
+            font-weight: bold;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #B7791F, #744210);
+            border: 2px solid #ECC94B;
+            transform: rotateY(180deg);
+            color: #FFF;
+        }
+        .award-tier {
+            font-size: 12px;
+            font-weight: 900;
+            background: #FFF;
+            color: #744210;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+        .award-title {
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        /* 中獎彈窗 Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-content {
+            background: #171D25;
+            border: 2px solid #ECC94B;
+            border-radius: 16px;
+            padding: 28px 24px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(236,201,75,0.2);
+        }
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+            animation: bounce 1s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+        .modal-tier {
+            font-size: 16px;
+            font-weight: 900;
+            color: #ECC94B;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+        .modal-award-name {
+            font-size: 24px;
+            font-weight: 800;
+            color: #FFF;
+            margin-bottom: 14px;
+        }
+        .modal-desc {
+            font-size: 13px;
+            color: #CBD5E0;
+            margin-bottom: 24px;
+            background: #222C3A;
+            padding: 12px;
+            border-radius: 8px;
+            line-height: 1.6;
+            text-align: left;
+        }
+        .btn-claim {
+            background: linear-gradient(135deg, #ECC94B, #D69E2E);
+            color: #171D25;
+            border: none;
+            padding: 14px 24px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(214,158,46,0.4);
+        }
+        
+        .footer-notice {
+            font-size: 11px;
+            color: #718096;
+            text-align: center;
+            line-height: 1.6;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <span class="badge">JAPAN SPEC・正統一番賞機制</span>
+            <h1 class="title">端午 × 世足「黃金粽」一番賞</h1>
+            <p class="subtitle">全體系大抽籤！剩餘籤量即時公開，絕無配票！翻牌即撕籤，試試你的盛夏核心運氣！</p>
+        </div>
+
+        <!-- 一番賞大看板 -->
+        <div class="dashboard">
+            <div class="dashboard-title">
+                <span>📊 本套一番賞即時控除表（殘量）</span>
+                <span class="total-badge" id="total-tickets">總籤量: 100 / 100</span>
+            </div>
+            <div class="reward-pool">
+                <div class="reward-item">
+                    <span class="reward-name">👑 A賞: 整單 95 折券</span>
+                    <span class="reward-count critical" id="count-A">1 / 1</span>
+                </div>
+                <div class="reward-item">
+                    <span class="reward-name">💰 B賞: 現折 $2,026 現金券</span>
+                    <span class="reward-count critical" id="count-B">2 / 2</span>
+                </div>
+                <div class="reward-item">
+                    <span class="reward-name">✨ C賞: 送 1對1私人課 3 堂</span>
+                    <span class="reward-count" id="count-C">5 / 5</span>
+                </div>
+                <div class="reward-item">
+                    <span class="reward-name">🎁 D賞: 送 1對1私人課 1 堂</span>
+                    <span class="reward-count" style="color: #A0AEC0;" id="count-D">92 / 92</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 隨機九宮格展示（點擊代表從100張籤池抽一張） -->
+        <div class="grid" id="card-grid"></div>
+
+        <div class="footer-notice">
+            ※ 本活動比照日本一番賞公平抽籤。抽中之獎項請立即【螢幕截圖】傳回官方 LINE。中獎起 3 日內新購/續約方案（最低24堂起）即可完全兌現。抽走最後一張籤者，加碼獲得「LAST賞」！
+        </div>
+    </div>
+
+    <!-- 中獎彈出視窗 -->
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modal-icon">🎉</div>
+            <div class="modal-tier" id="modal-tier">A 賞</div>
+            <div class="modal-award-name" id="modal-award-name">整單 95 折</div>
+            <div class="modal-desc" id="modal-desc">詳細說明</div>
+            <button class="btn-claim" onclick="closeModal()">截圖存憑・聯繫店長兌換</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 核心邏輯：初始化日本一番賞 100 張籤池數據 ---
+        // 為了讓學員每次體驗都有大獎還在的期待感，每次網頁重新整理時，皆會初始化一個全新的 100 抽籤筒
+        let totalCount = 100;
+        let countA = 1;
+        let countB = 2;
+        let countC = 5;
+        let countD = 92;
+
+        const awardsDetails = {
+            'A 賞': { name: '整單 95 折券', icon: '👑', desc: '【神級大獎・機率 1%】手氣太逆天了！今日新購或續約任意堂數方案，整單總價直接打 95 折！買大堂數省下好幾千，極度稀有大獎被你抽走啦！' },
+            'B 賞': { name: '現折 $2,026 現金券', icon: '💰', desc: '【特賞・世足應援・機率 2%】核心財運雙爆發！結帳直接幫你折抵現鈔 NT$2,026 元，下一期續約時依然綁定常規划算單價，完全不傷毛利！' },
+            'C 賞': { name: '加贈 1對1 器械課 3 堂', icon: '✨', desc: '【深度精進賞・機率 5%】極致奢華的贈課！今日新購或續約成功，教室直接免費幫你注入「1對1私人器械皮拉提斯課 3 堂」（價值破五千）！' },
+            'D 賞': { name: '加贈 1對1 器械課 1 堂', icon: '🎁', desc: '【核心養成賞・精準控比】恭喜獲得超實用基礎應援！今日新購或續約成功，免費加贈「1對1私人器械皮拉提斯課 1 堂」，維持高水準古典器械回饋！' },
+            'LAST 賞': { name: '最後賞：加贈 1對1私人課 2 堂', icon: '🏆', desc: '【極致幸運・LAST賞】你是清盤大英雄！抽走本套一番賞最後一張籤的終極回饋！今日續約或首購成功，直接額外打賞你「1對1私人器械課 2 堂」！' }
+        };
+
+        // 生成當前畫面的九宮格
+        const grid = document.getElementById('card-grid');
+        let hasFlipped = false;
+
+        for (let i = 0; i < 9; i++) {
+            const card = document.createElement('div');
+            card.className = 'card-container';
+            card.onclick = function() { drawTicket(this); };
+            card.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="zongzi-icon">🍙</div>
+                        <div class="card-text">抽選盒 0${i+1}</div>
+                    </div>
+                    <div class="card-back">
+                        <div class="award-tier">???</div>
+                        <div class="award-title">計算中...</div>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        }
+
+        // --- 核心日本抽籤機制演算法 ---
+        function drawTicket(element) {
+            if (hasFlipped) return; 
+            hasFlipped = true;
+
+            // 1. 生成 100 張籤組成的隨機籤筒
+            let ticketBox = [];
+            for(let i=0; i<countA; i++) ticketBox.push('A 賞');
+            for(let i=0; i<countB; i++) ticketBox.push('B 賞');
+            for(let i=0; i<countC; i++) ticketBox.push('C 賞');
+            for(let i=0; i<countD; i++) ticketBox.push('D 賞');
+
+            // 2. 隨機從中抽出一張
+            let randomIndex = Math.floor(Math.random() * ticketBox.length);
+            let resultTier = ticketBox[randomIndex];
+
+            // 3. 判斷是否觸發「LAST賞」(如果剛好是最後一張籤)
+            let isLastPrize = (totalCount === 1);
+            
+            // 4. 更新後台殘量計數
+            totalCount--;
+            if (resultTier === 'A 賞') countA--;
+            if (resultTier === 'B 賞') countB--;
+            if (resultTier === 'C 賞') countC--;
+            if (resultTier === 'D 賞') countD--;
+
+            // 5. 即時更新前方看板顯示 (創造日本動漫抽卡控除表體感)
+            document.getElementById('total-tickets').innerText = `總籤量: ${totalCount} / 100`;
+            document.getElementById('count-A').innerText = `${countA} / 1`;
+            document.getElementById('count-B').innerText = `${countB} / 2`;
+            document.getElementById('count-C').innerText = `${countC} / 5`;
+            document.getElementById('count-D').innerText = `${countD} / 92`;
+
+            // 6. 處理中獎資料包裝
+            let finalAward = isLastPrize ? awardsDetails['LAST 賞'] : awardsDetails[resultTier];
+            let finalTierName = isLastPrize ? 'LAST 賞' : resultTier;
+
+            // 7. 翻轉特效與內容置換
+            element.querySelector('.award-tier').innerText = finalTierName;
+            element.querySelector('.award-title').innerText = finalAward.name.substring(0,7);
+            element.classList.add('flipped');
+
+            // 8. 彈出核銷大視窗
+            setTimeout(() => {
+                document.getElementById('modal-icon').innerText = finalAward.icon;
+                document.getElementById('modal-tier').innerText = finalTierName;
+                document.getElementById('modal-award-name').innerText = finalAward.name;
+                document.getElementById('modal-desc').innerText = finalAward.desc;
+                document.getElementById('result-modal').style.display = 'flex';
+            }, 600);
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
